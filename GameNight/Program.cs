@@ -1,4 +1,16 @@
-﻿using System.ComponentModel;
+﻿/*
+* Name: La'Shaye Etheridge
+* Course: CSCI 1250, Section 201
+* Assignment: Lab 08, Game Night
+* Date: December 1, 2026
+* Description: Keeps a game night leaderboard in three text files. Shows the
+* season so far, records tonight's points, saves the new totals,
+* and adds tonight's result to a history that grows every week.
+*/
+
+
+using System.ComponentModel;
+using System.Diagnostics.Metrics;
 
 const string PLAYERS_FILE = "players.txt";
 const string POINTS_FILE = "points.txt";
@@ -14,6 +26,33 @@ Directory.SetCurrentDirectory(projectFolder);
 
 static int LeaderIndex(string[] points)
 {
+    int tonightNumber = 1;
+    int nightCounter = 0;
+    
+
+    File.ReadAllLines(HISTORY_FILE);
+
+    Console.WriteLine("=== GAME NIGHT LEADERBOARD ===");
+
+string[] history = File.ReadAllLines(HISTORY_FILE);
+
+if (history.Length == 0) // if/else felt easiest here to display if this is the first night, or one of many nights.
+    {
+        Console.WriteLine("No nights played yet.");
+        Console.WriteLine("Tonight is " + tonightNumber);
+    }
+else
+    {
+        foreach (string h in history)
+        {
+            Console.WriteLine("Nights Played: " + nightCounter);
+            
+            Console.WriteLine("Tonight is Night " + tonightNumber);
+        }
+    }
+
+// Where part 1 starts
+
 int topScore = 0;
 int leaderIndex = 0;
 int pointTotal = 0;
@@ -22,12 +61,13 @@ int pointTotal = 0;
 
     string[] players = File.ReadAllLines(PLAYERS_FILE);
 
- for (int i = 0; i < players.Length; i++)
+ for (int i = 0; i < players.Length; i++) // for feels easier to use to ensure it stops at the end of the txt file.
     {
         Console.WriteLine(players[i].PadRight(15) + points[i]);    
 
         int score = Convert.ToInt32(points[i]);
 
+    
         if (score > topScore)
         {
             topScore = score;
@@ -36,12 +76,15 @@ int pointTotal = 0;
         }
     }
 
-foreach (string point in points)
+foreach (string point in points) // foreach will go through every single point in the txt file
     {
         pointTotal += Convert.ToInt32(point);
     }
 
-Console.WriteLine("Seasons total: " + pointTotal);
+
+Console.WriteLine("Leader: " + players[leaderIndex] + " with " + topScore);
+
+Console.WriteLine("Season total: " + pointTotal + "\n");
 
 return leaderIndex;
 
@@ -54,33 +97,86 @@ string[] points = File.ReadAllLines(POINTS_FILE);
 
 int leader = LeaderIndex(points);
 
-Console.WriteLine("Leader: " + players[leader] + " with " + points[leader]);
+
 
 
 static int TotalPoints(string[] points)
 {
-   
+    int topScore = 0;
+    int leaderIndexTonight = 0;
+    int tonight = 0;
+
     string[] players = File.ReadAllLines(PLAYERS_FILE);
 
 
-    for (int i = 0; i < points.Length; i++)
+    for (int i = 0; i < points.Length; i++) // for ensures it will stop at the end of however long the txt file is.
     {
+
         Console.WriteLine("Insert points for " + players[i]);
         
-       points[i] = Console.ReadLine();
+        
+
+        bool pointCheck = true;
+
+        while (pointCheck) // I preffered while because I wanted to use a bool to easily change whenever the number enetred is valid.
+        {
+            points[i] = Console.ReadLine();
+
+            int score = Convert.ToInt32(points[i]);
+
+            
+
+             if (Convert.ToInt32(points[i]) < 0 || Convert.ToInt32(points[i]) > MAX_POINTS)
+             // if makes sense here to me because this text is optional, and if felt like the easiest way to write it.
+         {      
+            Console.WriteLine("Points must be from 0 to 20.");
+
+            pointCheck = true;
+         }
+
+            else
+            {
+                if (score > topScore) 
+                    {
+                        topScore = score;
+                        leaderIndexTonight = i;
+
+                    }
+
+                    int season = Convert.ToInt32(points[i]) + tonight;
+                    points[i] = season.ToString();
+                    pointCheck = false;
+            }
+        }
+
+      
     }
 
-    return 0;
+ for (int i = 0; i < points.Length; i++) // simplest way for me to write something reoccouring without changing it later due to length changes.
+        {
+            Console.WriteLine("Points tonight for " + players[i] + ": " +  points[i]);
+        }
+
+Console.WriteLine("Tonight's Winner: " + players[leaderIndexTonight] + " with " + topScore);
+
+File.WriteAllLines(POINTS_FILE, points);
+Console.WriteLine("\nSaved points.txt.");
+
+
+
+    return tonight;
 }
+
+int pointsTotal = TotalPoints(points);
 
 /*
 static string HistoryEntry(int night, string winner, int points)
 {
     
+
+
+    return 0;
 }
-
-
-
 
 
 */
