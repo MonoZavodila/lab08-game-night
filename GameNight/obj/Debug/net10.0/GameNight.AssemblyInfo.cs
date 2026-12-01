@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GameNight")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9122101094c9caf03d723d6c3b8ef1fb25f27a78")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+322f261bdad45d843720e36bd2e90c6a6a44236d")]
 [assembly: System.Reflection.AssemblyProductAttribute("GameNight")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GameNight")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

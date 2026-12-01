@@ -11,12 +11,12 @@
 
 using System.ComponentModel;
 using System.Diagnostics.Metrics;
+using System.IO.Pipelines;
 
 const string PLAYERS_FILE = "players.txt";
 const string POINTS_FILE = "points.txt";
 const string HISTORY_FILE = "history.txt";
 const int MAX_POINTS = 20;
-
 
 // Look for the data files next to Program.cs, however the program is started.
 string projectFolder = Path.GetFullPath(
@@ -26,9 +26,9 @@ Directory.SetCurrentDirectory(projectFolder);
 
 static int LeaderIndex(string[] points)
 {
-    int tonightNumber = 1;
-    int nightCounter = 0;
-    
+    int fileLength = File.ReadAllLines(HISTORY_FILE).Length;
+    int tonightNumber = fileLength;
+    int nightCounter = tonightNumber + 1;
 
     File.ReadAllLines(HISTORY_FILE);
 
@@ -39,15 +39,18 @@ string[] history = File.ReadAllLines(HISTORY_FILE);
 if (history.Length == 0) // if/else felt easiest here to display if this is the first night, or one of many nights.
     {
         Console.WriteLine("No nights played yet.");
-        Console.WriteLine("Tonight is " + tonightNumber);
+        Console.WriteLine("Tonight is Night " + nightCounter + "\n");
+        
     }
 else
     {
         foreach (string h in history)
         {
-            Console.WriteLine("Nights Played: " + nightCounter);
-            
-            Console.WriteLine("Tonight is Night " + tonightNumber);
+            Console.WriteLine("Nights Played: " + tonightNumber);
+            Console.WriteLine(File.ReadAllText(HISTORY_FILE));
+            Console.WriteLine("Tonight is Night " + nightCounter + "\n");
+
+           
         }
     }
 
@@ -86,7 +89,7 @@ Console.WriteLine("Leader: " + players[leaderIndex] + " with " + topScore);
 
 Console.WriteLine("Season total: " + pointTotal + "\n");
 
-return leaderIndex;
+return nightCounter;
 
 }
 
@@ -95,7 +98,7 @@ string[] players = File.ReadAllLines(PLAYERS_FILE);
 
 string[] points = File.ReadAllLines(POINTS_FILE);
 
-int leader = LeaderIndex(points);
+int nightCounter = LeaderIndex(points);
 
 
 
@@ -104,8 +107,7 @@ static int TotalPoints(string[] points)
 {
     int topScore = 0;
     int leaderIndexTonight = 0;
-    int tonight = 0;
-
+    int[] tonightsPoints = new int [points.Length];
     string[] players = File.ReadAllLines(PLAYERS_FILE);
 
 
@@ -120,13 +122,14 @@ static int TotalPoints(string[] points)
 
         while (pointCheck) // I preffered while because I wanted to use a bool to easily change whenever the number enetred is valid.
         {
-            points[i] = Console.ReadLine();
+            int previousPoints = Convert.ToInt32(points[i]);
+            tonightsPoints[i] = Convert.ToInt32(Console.ReadLine());
 
-            int score = Convert.ToInt32(points[i]);
+            int score = tonightsPoints[i];
 
             
 
-             if (Convert.ToInt32(points[i]) < 0 || Convert.ToInt32(points[i]) > MAX_POINTS)
+             if (tonightsPoints[i] < 0 || tonightsPoints[i] > MAX_POINTS)
              // if makes sense here to me because this text is optional, and if felt like the easiest way to write it.
          {      
             Console.WriteLine("Points must be from 0 to 20.");
@@ -142,8 +145,8 @@ static int TotalPoints(string[] points)
                         leaderIndexTonight = i;
 
                     }
-
-                    int season = Convert.ToInt32(points[i]) + tonight;
+                    
+                    int season = previousPoints + tonightsPoints[i];
                     points[i] = season.ToString();
                     pointCheck = false;
             }
@@ -154,7 +157,7 @@ static int TotalPoints(string[] points)
 
  for (int i = 0; i < points.Length; i++) // simplest way for me to write something reoccouring without changing it later due to length changes.
         {
-            Console.WriteLine("Points tonight for " + players[i] + ": " +  points[i]);
+            Console.WriteLine("Points tonight for " + players[i] + ": " +  tonightsPoints[i]);
         }
 
 Console.WriteLine("Tonight's Winner: " + players[leaderIndexTonight] + " with " + topScore);
@@ -162,21 +165,26 @@ Console.WriteLine("Tonight's Winner: " + players[leaderIndexTonight] + " with " 
 File.WriteAllLines(POINTS_FILE, points);
 Console.WriteLine("\nSaved points.txt.");
 
+    return leaderIndexTonight;
 
-
-    return tonight;
 }
 
-int pointsTotal = TotalPoints(points);
 
-/*
-static string HistoryEntry(int night, string winner, int points)
+int winner = TotalPoints(points);
+
+string winningPlayer = players[winner];
+
+static string HistoryEntry(int nightCounter, string winner, int points)
 {
     
 
 
-    return 0;
+Console.WriteLine("Added to history.txt: Night " + nightCounter + ": " + winner + " won with " + points);
+
+
+
+    return winner + " won with " + points + " points";
 }
 
-
-*/
+string[] entry = { HistoryEntry(nightCounter, winningPlayer, winner) };
+File.AppendAllLines(HISTORY_FILE, entry);
